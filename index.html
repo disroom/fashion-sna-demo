@@ -66,6 +66,16 @@
      background:none;border:0;cursor:pointer;color:var(--mute);line-height:1}
   .shot{display:none;align-items:center;gap:14px;margin-bottom:20px;padding:12px 14px;
         background:#F4EDE4;border-radius:10px}
+  .back{display:none;align-items:center;gap:12px;margin-bottom:16px;padding:9px 13px;
+        background:#fff;border:1px solid var(--soft);border-radius:10px;cursor:pointer;
+        font:inherit;text-align:left;width:100%}
+  .back.on{display:flex}
+  .back:hover{border-color:var(--accent)}
+  .back .ph{width:44px;min-width:44px;height:44px;border-radius:6px}
+  .back .t{font-size:12.5px;color:var(--sub);line-height:1.5}
+  .back .t b{color:var(--ink)}
+  .back .rk{margin-left:auto;font-size:12px;color:var(--accent);font-weight:700;
+            white-space:nowrap}
   .shot.on{display:flex}
   .shot img{width:64px;height:64px;object-fit:cover;border-radius:7px;
             border:1px solid #E0CDB2}
@@ -127,6 +137,7 @@
   29CM 여성 패션 상품 · 추천은 같은 이용자가 함께 리뷰한 기록으로 만든
   공동구매 네트워크에서 2단계 경로로 계산했습니다 ·
   올린 사진은 기기 밖으로 나가지 않습니다(화면 안에서 색 배치만 비교) ·
+  추천 칸을 눌러 들어가도 끊기지 않습니다 — 화면에 뜨는 상품 전부의 추천을 미리 계산했습니다 ·
   시연 화면이라 속옷 분류는 표시에서 제외했습니다(분석에는 포함) ·
   사회연결망분석 캡스톤 26200119 김도현
 </div></footer>
@@ -135,6 +146,7 @@
   <div class="modal">
     <button class="x" onclick="close_()" aria-label="닫기">×</button>
     <div class="shot" id="shot"></div>
+    <button class="back" id="back" type="button"></button>
     <div class="seed" id="seed"></div>
     <div class="cols">
       <div class="ours">
@@ -164,7 +176,8 @@ function sprite(id){
 }
 function tile(id, cls){
   const it=D.items[id];
-  return '<button class="card" onclick="open_(\''+id+'\')">'+
+  return '<button class="card" onclick="'+(cls==="small"?"go":"open_")+
+    '(\''+id+'\')">'+
     '<div class="ph" style="'+sprite(id)+'"></div>'+
     '<div class="nm">'+esc(it.n)+'</div>'+
     (cls==="small" ? '<div class="ct">'+esc(it.c)+'</div>'
@@ -200,7 +213,10 @@ addEventListener("scroll", ()=>{
   if(innerHeight + scrollY > document.body.offsetHeight - 900) more();
 }, {passive:true});
 
+let CUR=null;
 function open_(id, shot){
+  CUR=id;
+  document.getElementById("back").className="back";
   const it=D.items[id], r=D.recs[id];
   const sh=document.getElementById("shot");
   if(shot){
@@ -214,24 +230,44 @@ function open_(id, shot){
     '<div class="ph" style="'+sprite(id)+'"></div><div>'+
     '<h2>'+esc(it.n)+'</h2><div class="meta">'+esc(it.b)+' · '+esc(it.c)+
     '</div><div class="pr">'+won(it.p)+'</div></div>';
-  if(!r){ document.getElementById("r1").innerHTML=""; document.getElementById("r2").innerHTML="";
-    document.getElementById("why1").textContent="이 상품은 상점 목록에 없어 추천을 미리 계산하지 않았습니다.";
-    document.getElementById("why2").textContent="";
-  } else {
-    fill("r1","why1", r.o.slice(0, D.k).map(z=>z[0]), it);
-    fill("r2","why2", r.p, it);
-  }
+  const st=D.stat||{};
+  fill("r1","why1", (r&&r.o||[]).slice(0, D.k), it,
+       "이 상품을 다른 상품과 함께 리뷰한 사람이 없습니다 — 공동구매 "+
+       "네트워크에서 고립된 꼭짓점이라 이어 줄 데가 없습니다. "+
+       (st.plat_only ? "쇼핑몰만 추천하는 상품 "+st.plat_only.toLocaleString("ko-KR")+
+         "개 가운데 "+Math.round(st.plat_only_dead/st.plat_only*100)+
+         "%가 이렇습니다. 이 연구의 추천이 닿는 "+st.ours.toLocaleString("ko-KR")+
+         "개 중에는 "+st.ours_dead+"개뿐입니다." : ""));
+  fill("r2","why2", (r&&r.p||[]), it, "쇼핑몰이 이 상품에 띄우는 추천이 없습니다.");
   document.getElementById("veil").classList.add("on");
   document.querySelector(".veil").scrollTop=0;
 }
-function fill(railId, whyId, ids, seed){
+function fill(railId, whyId, ids, seed, none){
   document.getElementById(railId).innerHTML = ids.map(t=>tile(t,"small")).join("");
+  if(!ids.length){ document.getElementById(whyId).textContent=none; return; }
   const cats = ids.map(t=>D.items[t].c).filter(Boolean);
   const cross = cats.filter(c=>c!==seed.c).length;
   const pct = cats.length ? Math.round(cross/cats.length*100) : 0;
   document.getElementById(whyId).innerHTML =
     "분류를 넘는 추천 <span class='cross'>"+cross+" / "+cats.length+" ("+pct+"%)</span>" +
     " · 보고 있는 상품의 분류는 <b>"+esc(seed.c)+"</b>";
+}
+/* 추천 칸을 눌러 들어갈 때 직전에 보던 상품과의 연결을 끊지 않는다.
+   점수 자체는 대칭이다 — A→C 와 C→A 가 같은 식이다. 그런데 **순위는
+   대칭이 아니다.** C 쪽에 더 센 이웃이 많으면 A 가 12칸 밖으로 밀린다.
+   그래서 몇 위인지를 적어 준다. 연결이 끊긴 것이 아니라 밀린 것이다. */
+function go(id){
+  const prev=CUR;
+  open_(id);
+  if(!prev || prev===id) return;
+  const o=(D.recs[id]||{}).o||[], n=o.indexOf(prev), it=D.items[prev];
+  const b=document.getElementById("back");
+  b.className="back on";
+  b.onclick=()=>open_(prev);
+  b.innerHTML='<div class="ph" style="'+sprite(prev)+'"></div>'+
+    '<div class="t">직전에 본 <b>'+esc(it.n)+'</b> 로 돌아가기</div>'+
+    '<div class="rk">'+(n<0 ? "이 상품의 추천 "+o.length+"위 밖"
+                            : "이 상품의 추천 "+(n+1)+"위")+'</div>';
 }
 function close_(){ document.getElementById("veil").classList.remove("on"); }
 function reset(){ cat="전체"; q=""; document.getElementById("q").value="";
