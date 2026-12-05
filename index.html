@@ -2,180 +2,182 @@
 <html lang="ko">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>내 옷장 추천 — 공동구매 네트워크</title>
-<meta name="description" content="같은 사람이 함께 산 기록으로 상품을 이어, 옷장에 담은 옷과 함께 입을 것을 찾습니다. 사회연결망분석 캡스톤.">
+<title>공동구매 네트워크 추천 — 데모 상점</title>
+<meta name="description" content="옷 사진을 올리면 같은 사람이 함께 산 기록으로 만든 네트워크에서 함께 입을 것을 찾아 줍니다. 사회연결망분석 캡스톤.">
 <style>
-  :root{--bg:#FBFAF8;--ink:#241F1A;--mute:#8A8178;--soft:#E4DED5;
+  :root{--bg:#FBFAF8;--card:#fff;--ink:#241F1A;--mute:#8A8178;--soft:#E4DED5;
         --accent:#B76E2A;--sub:#4B443C}
   *{box-sizing:border-box;margin:0;padding:0}
   body{background:var(--bg);color:var(--ink);
        font-family:"맑은 고딕","Malgun Gothic",-apple-system,sans-serif;line-height:1.55}
   .wrap{max-width:1280px;margin:0 auto;padding:0 24px}
-  button{font:inherit}
+  a{color:inherit}
 
   header{border-bottom:1px solid var(--soft);background:var(--bg);
          position:sticky;top:0;z-index:20}
-  .bar{display:flex;align-items:center;gap:16px;padding:14px 0 0}
-  .brand{font-size:18px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+  .bar{display:flex;align-items:center;gap:18px;padding:15px 0}
+  .brand{font-size:19px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;
+         cursor:pointer}
   .brand span{color:var(--accent)}
-  .tabs{display:flex;gap:2px;margin-left:4px}
-  .tabs button{background:none;border:0;border-bottom:3px solid transparent;
-    padding:9px 13px 11px;cursor:pointer;color:var(--mute);font-size:14.5px}
-  .tabs button[aria-selected="true"]{color:var(--ink);font-weight:700;
-    border-bottom-color:var(--ink)}
-  .spacer{flex:1}
-  .tag{font-size:12.5px;color:var(--mute);white-space:nowrap}
-  .subbar{display:flex;align-items:center;gap:12px;padding:12px 0 0}
-  .search{flex:1;max-width:400px}
+  .search{flex:1;max-width:420px;position:relative}
   .search input{width:100%;font:inherit;font-size:14px;padding:9px 13px;
     border:1px solid var(--soft);border-radius:999px;background:#fff;color:var(--ink)}
   .search input:focus{outline:none;border-color:var(--accent)}
-  .cats{display:flex;gap:7px;overflow-x:auto;padding:12px 0 13px}
-  .cats button{font-size:13px;padding:6px 12px;cursor:pointer;background:#fff;
-    border:1px solid var(--soft);border-radius:999px;color:var(--sub);white-space:nowrap}
+  .tag{font-size:12.5px;color:var(--mute);white-space:nowrap}
+
+  /* 사진 올리기 */
+  .drop{display:flex;align-items:center;gap:16px;margin:18px 0 4px;padding:15px 18px;
+    background:#fff;border:1.5px dashed #D3CABD;border-radius:11px;cursor:pointer}
+  .drop:hover,.drop.over{border-color:var(--accent);background:#FFFBF6}
+  .drop .ic{width:40px;height:40px;min-width:40px;border-radius:50%;
+    background:#F4EDE4;color:var(--accent);display:flex;align-items:center;
+    justify-content:center;font-size:19px}
+  .drop b{font-size:14.5px;display:block}
+  .drop em{font-style:normal;font-size:12.5px;color:var(--mute)}
+  .drop .btn{margin-left:auto;font:inherit;font-size:13px;padding:8px 15px;
+    border-radius:999px;border:1px solid var(--ink);background:var(--ink);color:#fff;
+    cursor:pointer;white-space:nowrap}
+  .drop.busy{opacity:.6;pointer-events:none}
+
+  .cats{display:flex;gap:7px;overflow-x:auto;padding:14px 0 13px;scrollbar-width:thin}
+  .cats button{font:inherit;font-size:13px;padding:6px 12px;cursor:pointer;
+    background:#fff;border:1px solid var(--soft);border-radius:999px;
+    color:var(--sub);white-space:nowrap}
   .cats button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);
     color:#fff;font-weight:700}
 
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));
-        gap:17px;padding:18px 0 60px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));
+        gap:16px;padding:18px 0 60px}
+  .card{cursor:pointer;background:none;border:0;padding:0;font:inherit;text-align:left}
   .ph{width:100%;aspect-ratio:1;border-radius:8px;background-color:#F0ECE5;
       background-repeat:no-repeat;border:1px solid var(--soft)}
-  .card{position:relative;text-align:left}
   .card .nm{font-size:12.5px;margin-top:7px;line-height:1.35;
     display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .card .br,.card .ct{font-size:11.5px;color:var(--mute);margin-top:2px}
+  .card .br{font-size:11.5px;color:var(--mute);margin-top:2px}
   .card .pr{font-size:12.5px;font-weight:700;margin-top:2px}
-  .card .add{position:absolute;right:7px;top:7px;width:31px;height:31px;
-    border-radius:50%;border:1px solid var(--soft);background:rgba(255,255,255,.94);
-    color:var(--ink);font-size:17px;line-height:1;cursor:pointer;padding:0}
-  .card .add:hover{border-color:var(--accent);color:var(--accent)}
-  .card.in .add{background:var(--accent);border-color:var(--accent);color:#fff}
-  .card.in .ph{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
 
-  /* ① 옷장 */
-  .hero{padding:30px 0 0;max-width:700px}
-  .hero h1{font-size:32px;letter-spacing:-.025em;line-height:1.3}
-  .hero p{font-size:15.5px;color:var(--sub);margin-top:11px}
-  .hero p b{color:var(--ink)}
-  .slots{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start;margin:22px 0 0;
-         padding:18px;background:#fff;border:1px solid var(--soft);border-radius:12px}
-  .slot{width:112px}
-  .slot .nm{font-size:11.5px;margin-top:6px;line-height:1.3;
-    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .slot .rm{font-size:11.5px;color:var(--mute);background:none;border:0;
-    cursor:pointer;padding:3px 0;text-decoration:underline}
-  .blank{width:112px;height:112px;border-radius:8px;border:1.5px dashed #D3CABD;
-    display:flex;align-items:center;justify-content:center;color:#B8AEA1;font-size:12px;
-    text-align:center;padding:8px;cursor:pointer;background:none;line-height:1.4}
-  .blank:hover{border-color:var(--accent);color:var(--accent)}
-  .hint{font-size:13px;color:var(--mute);margin-top:12px}
+  /* 상세 */
+  .veil{position:fixed;inset:0;background:rgba(30,26,22,.42);z-index:30;
+        display:none;overflow-y:auto}
+  .veil.on{display:block}
+  .modal{max-width:1180px;margin:40px auto;background:var(--bg);border-radius:14px;
+         padding:26px 28px 34px;position:relative}
+  .x{position:absolute;right:16px;top:12px;font:inherit;font-size:24px;
+     background:none;border:0;cursor:pointer;color:var(--mute);line-height:1}
+  .shot{display:none;align-items:center;gap:14px;margin-bottom:20px;padding:12px 14px;
+        background:#F4EDE4;border-radius:10px}
+  .shot.on{display:flex}
+  .shot img{width:64px;height:64px;object-fit:cover;border-radius:7px;
+            border:1px solid #E0CDB2}
+  .shot .t{font-size:13px;color:var(--sub);line-height:1.5}
+  .shot .t b{color:var(--ink)}
+  .seed{display:flex;gap:20px;align-items:flex-start;
+        border-bottom:3px solid var(--ink);padding-bottom:20px}
+  .seed .ph{width:150px;min-width:150px}
+  .seed h2{font-size:21px;letter-spacing:-.01em;line-height:1.3}
+  .seed .meta{font-size:13.5px;color:var(--mute);margin-top:5px}
+  .seed .pr{font-size:19px;font-weight:700;margin-top:9px}
 
-  .result{padding:30px 0 60px}
-  .rhead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;
-         border-bottom:3px solid var(--ink);padding-bottom:12px}
-  .rhead h2{font-size:19px}
-  .cols{display:grid;grid-template-columns:1fr 1fr;gap:34px;padding-top:20px}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:34px;padding-top:22px}
   .cols h3{font-size:14px;display:flex;align-items:baseline;gap:9px}
   .cols h3 em{font-style:normal;font-size:12px;font-weight:400;color:var(--mute)}
   .ours h3{color:var(--accent)}
-  .rail{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-top:13px}
+  .rail{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-top:13px}
   .rail .nm{font-size:11.5px;margin-top:6px;line-height:1.3;
     display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .rail .wy{font-size:10.5px;color:var(--accent);margin-top:2px;line-height:1.3}
-  .rail .add{width:26px;height:26px;font-size:15px;right:5px;top:5px}
+  .rail .ct{font-size:11px;color:var(--mute);margin-top:2px}
   .ours .ph{border-color:#E0C49F}
   .why{font-size:12.5px;color:var(--sub);background:#F4F0EA;border-radius:8px;
-       padding:11px 13px;margin-top:14px;line-height:1.6}
-  .why b{color:var(--ink)} .cross{color:var(--accent);font-weight:700}
-  .empty{padding:50px 0;color:var(--mute);font-size:14px}
+       padding:11px 13px;margin-top:13px;line-height:1.6}
+  .why b{color:var(--ink)}
+  .cross{color:var(--accent);font-weight:700}
+  @media(max-width:860px){.cols{grid-template-columns:1fr}
+    .modal{margin:0;border-radius:0;min-height:100%}}
 
   footer{border-top:1px solid var(--soft);padding:18px 0 46px;font-size:12.5px;
          color:var(--mute)}
-  @media(max-width:880px){.cols{grid-template-columns:1fr}
-    .rail{grid-template-columns:repeat(3,1fr)}.hero h1{font-size:26px}}
+  .empty{padding:60px 0;color:var(--mute);font-size:14px}
 </style>
 
 <header><div class="wrap">
   <div class="bar">
-    <div class="brand">공동구매 <span>추천</span></div>
-    <div class="tabs" role="tablist">
-      <button role="tab" id="t0" aria-selected="true" onclick="tab(0)">내 옷장에 담기</button>
-      <button role="tab" id="t1" aria-selected="false" onclick="tab(1)">전체 둘러보기</button>
-    </div>
-    <div class="spacer"></div>
-    <div class="tag" id="tag"></div>
-  </div>
-  <div class="subbar" id="subbar" style="display:none">
+    <div class="brand" onclick="reset()">공동구매 <span>추천 데모</span></div>
     <div class="search"><input id="q" type="search" placeholder="상품명 · 브랜드 검색"
       autocomplete="off"></div>
     <div class="tag" id="count"></div>
   </div>
-  <div class="cats" id="cats" style="display:none"></div>
 </div></header>
 
-<section id="p0"><div class="wrap">
-  <div class="hero">
-    <h1>가진 옷을 담으면,<br>같이 입을 것을 찾아 드립니다</h1>
-    <p>쇼핑몰은 <b>비슷한 옷</b>을 띄웁니다. 니트를 보면 니트를 더 보여 주죠.
-      이 추천은 <b>같은 사람이 함께 산 기록</b>으로 상품을 이어 두고,
-      그 연결을 두 단계 타고 가서 찾습니다. 고객이 상품 사이의 다리입니다.</p>
+<div class="wrap">
+  <div class="drop" id="drop" onclick="document.getElementById('f').click()">
+    <div class="ic">↑</div>
+    <div>
+      <b id="dropT">가진 옷 사진을 올려 보세요</b>
+      <em id="dropS">상점에서 가장 가까운 상품을 찾아, 그 옷과 함께 팔린 것을 바로 보여 드립니다</em>
+    </div>
+    <button class="btn" type="button">사진 올리기</button>
   </div>
-  <div class="slots" id="slots"></div>
-  <div class="hint">최대 3벌까지. 여러 벌을 담으면 각 옷의 추천 점수를 합쳐 그 조합에 맞춰 다시 줄 세웁니다.</div>
-  <div class="result" id="result"></div>
-</div></section>
-
-<section id="p1" style="display:none"><div class="wrap">
+  <input id="f" type="file" accept="image/*" hidden>
+  <div class="cats" id="cats"></div>
   <div class="grid" id="grid"></div>
   <div class="empty" id="empty" style="display:none">찾는 상품이 없습니다.</div>
-</div></section>
+</div>
 
 <footer><div class="wrap">
   29CM 여성 패션 상품 · 추천은 같은 이용자가 함께 리뷰한 기록으로 만든
   공동구매 네트워크에서 2단계 경로로 계산했습니다 ·
+  올린 사진은 기기 밖으로 나가지 않습니다(화면 안에서 색 배치만 비교) ·
   시연 화면이라 속옷 분류는 표시에서 제외했습니다(분석에는 포함) ·
   사회연결망분석 캡스톤 26200119 김도현
 </div></footer>
 
+<div class="veil" id="veil" onclick="if(event.target===this)close_()">
+  <div class="modal">
+    <button class="x" onclick="close_()" aria-label="닫기">×</button>
+    <div class="shot" id="shot"></div>
+    <div class="seed" id="seed"></div>
+    <div class="cols">
+      <div class="ours">
+        <h3>공동구매 네트워크 추천 <em>이 연구의 제안</em></h3>
+        <div class="rail" id="r1"></div>
+        <div class="why" id="why1"></div>
+      </div>
+      <div>
+        <h3>쇼핑몰이 띄우는 추천 <em>현행 · 비교용</em></h3>
+        <div class="rail" id="r2"></div>
+        <div class="why" id="why2"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
-let D=null, view=[], cat="전체", q="", closet=[], T0=0, drawn=0;
-const PAGE=48, MAXC=3;
+let D=null, view=[], cat="전체", q="";
 
-const esc = s => (s||"").replace(/[&<>"']/g,
-  c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const esc = s => (s||"").replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const won = n => n ? Number(n).toLocaleString("ko-KR")+"원" : "";
-const cut = (s,n) => (s=s||"", s.length>n ? s.slice(0,n-1)+"…" : s);
-
 function sprite(id){
   const it=D.items[id]; if(!it) return "";
   const [s,x,y]=it.s, P=D.PER;
   return "background-image:url(img/s"+s+".jpg);background-size:"+(P*100)+"% "+(P*100)+
          "%;background-position:"+(x*100/(P-1))+"% "+(y*100/(P-1))+"%";
 }
-
-function tab(n){
-  T0=n;
-  for(const i of [0,1])
-    document.getElementById("t"+i).setAttribute("aria-selected", i===n?"true":"false");
-  document.getElementById("p0").style.display = n===0 ? "" : "none";
-  document.getElementById("p1").style.display = n===1 ? "" : "none";
-  document.getElementById("subbar").style.display = n===1 ? "flex" : "none";
-  document.getElementById("cats").style.display = n===1 ? "flex" : "none";
-  scrollTo(0,0);
-  if(n===1 && !drawn) render();
-}
-
-/* ── ② 전체 둘러보기 ── */
-function tile(id){
-  const it=D.items[id], on=closet.includes(id);
-  return '<div class="card'+(on?" in":"")+'">'+
+function tile(id, cls){
+  const it=D.items[id];
+  return '<button class="card" onclick="open_(\''+id+'\')">'+
     '<div class="ph" style="'+sprite(id)+'"></div>'+
-    '<button class="add" title="'+(on?"옷장에서 빼기":"옷장에 담기")+'" '+
-      'onclick="toggle(\''+id+'\')">'+(on?"✓":"+")+'</button>'+
     '<div class="nm">'+esc(it.n)+'</div>'+
-    '<div class="br">'+esc(it.b)+'</div><div class="pr">'+won(it.p)+'</div></div>';
+    (cls==="small" ? '<div class="ct">'+esc(it.c)+'</div>'
+                   : '<div class="br">'+esc(it.b)+'</div><div class="pr">'+won(it.p)+'</div>')+
+    '</button>';
 }
+
+// 스프라이트가 크므로 한 번에 다 그리지 않는다. 보이는 만큼만 받게 한다.
+const PAGE = 48;
+let drawn = 0;
+
 function render(){
+  const g=document.getElementById("grid");
   view = D.shop.filter(id=>{
     const it=D.items[id];
     if(cat!=="전체" && it.c!==cat) return false;
@@ -184,115 +186,149 @@ function render(){
   });
   document.getElementById("count").textContent = view.length.toLocaleString("ko-KR")+"개";
   document.getElementById("empty").style.display = view.length ? "none" : "block";
-  document.getElementById("grid").innerHTML=""; drawn=0; more();
+  g.innerHTML = ""; drawn = 0;
+  more();
 }
 function more(){
-  if(drawn>=view.length) return;
+  if(drawn >= view.length) return;
   document.getElementById("grid").insertAdjacentHTML("beforeend",
-    view.slice(drawn,drawn+PAGE).map(tile).join(""));
-  drawn+=PAGE;
+    view.slice(drawn, drawn+PAGE).map(id=>tile(id)).join(""));
+  drawn += PAGE;
 }
 addEventListener("scroll", ()=>{
-  if(T0===1 && innerHeight+scrollY > document.body.offsetHeight-900) more();
+  if(document.getElementById("veil").classList.contains("on")) return;
+  if(innerHeight + scrollY > document.body.offsetHeight - 900) more();
 }, {passive:true});
 
-/* ── ① 옷장 ── */
-function toggle(id){
-  const i=closet.indexOf(id);
-  if(i>=0) closet.splice(i,1);
-  else { if(closet.length>=MAXC) closet.shift(); closet.push(id); }
-  paint();
-  if(drawn) render();
-}
-function paint(){
-  let h = closet.map(id=>{
-    const it=D.items[id];
-    return '<div class="slot"><div class="ph" style="'+sprite(id)+'"></div>'+
-      '<div class="nm">'+esc(cut(it.n,28))+'</div>'+
-      '<button class="rm" onclick="toggle(\''+id+'\')">빼기</button></div>';
-  }).join("");
-  for(let i=closet.length;i<MAXC;i++)
-    h += '<button class="blank" onclick="tab(1)">'+
-         (i===0 ? "둘러보기에서<br>옷을 담으세요" : "+")+'</button>';
-  document.getElementById("slots").innerHTML = h;
-  document.getElementById("tag").textContent = closet.length ? "옷장 "+closet.length+"벌" : "";
-  result();
-}
+function open_(id, shot){
+  const it=D.items[id], r=D.recs[id];
+  const sh=document.getElementById("shot");
+  if(shot){
+    sh.className="shot on";
+    sh.innerHTML='<img src="'+shot+'" alt="올린 사진">'+
+      '<div class="t">올린 사진과 색 배치가 가장 가까운 상품은 <b>'+esc(it.n)+
+      '</b> 입니다.<br>아래는 <b>그 상품과 함께 팔린 것</b>입니다.</div>';
+  } else sh.className="shot";
 
-function rail(ids, note){
-  return '<div class="rail">'+ids.map(([t,why])=>{
-    const it=D.items[t];
-    return '<div class="card'+(closet.includes(t)?" in":"")+'">'+
-      '<div class="ph" style="'+sprite(t)+'"></div>'+
-      '<button class="add" title="옷장에 담기" onclick="toggle(\''+t+'\')">+</button>'+
-      '<div class="nm">'+esc(it.n)+'</div>'+
-      '<div class="ct">'+esc(it.c)+'</div>'+
-      (why ? '<div class="wy">'+esc(why)+'</div>' : '')+'</div>';
-  }).join("")+'</div>'+note;
-}
-
-function result(){
-  const R=document.getElementById("result");
-  if(!closet.length){
-    R.innerHTML='<div class="empty">옷을 한 벌 이상 담으면 추천이 나옵니다. '+
-      '<b>전체 둘러보기</b> 탭에서 카드의 <b>+</b> 를 누르세요.</div>';
-    return;
+  document.getElementById("seed").innerHTML =
+    '<div class="ph" style="'+sprite(id)+'"></div><div>'+
+    '<h2>'+esc(it.n)+'</h2><div class="meta">'+esc(it.b)+' · '+esc(it.c)+
+    '</div><div class="pr">'+won(it.p)+'</div></div>';
+  if(!r){ document.getElementById("r1").innerHTML=""; document.getElementById("r2").innerHTML="";
+    document.getElementById("why1").textContent="이 상품은 상점 목록에 없어 추천을 미리 계산하지 않았습니다.";
+    document.getElementById("why2").textContent="";
+  } else {
+    fill("r1","why1", r.o.slice(0, D.k).map(z=>z[0]), it);
+    fill("r2","why2", r.p, it);
   }
-  // 담긴 옷마다의 점수를 합친다. 씨앗별로 이미 0~1 로 맞춰져 있다.
-  const sc={}, src={};
-  for(const s of closet){
-    const r=D.recs[s]; if(!r) continue;
-    for(const [t,v] of r.o){
-      if(closet.includes(t)) continue;
-      sc[t]=(sc[t]||0)+v;
-      if(!src[t] || v>src[t][1]) src[t]=[s,v];
-    }
-  }
-  const ours=Object.keys(sc).sort((a,b)=>sc[b]-sc[a]).slice(0,D.k);
+  document.getElementById("veil").classList.add("on");
+  document.querySelector(".veil").scrollTop=0;
+}
+function fill(railId, whyId, ids, seed){
+  document.getElementById(railId).innerHTML = ids.map(t=>tile(t,"small")).join("");
+  const cats = ids.map(t=>D.items[t].c).filter(Boolean);
+  const cross = cats.filter(c=>c!==seed.c).length;
+  const pct = cats.length ? Math.round(cross/cats.length*100) : 0;
+  document.getElementById(whyId).innerHTML =
+    "분류를 넘는 추천 <span class='cross'>"+cross+" / "+cats.length+" ("+pct+"%)</span>" +
+    " · 보고 있는 상품의 분류는 <b>"+esc(seed.c)+"</b>";
+}
+function close_(){ document.getElementById("veil").classList.remove("on"); }
+function reset(){ cat="전체"; q=""; document.getElementById("q").value="";
+  [...document.getElementById("cats").children].forEach((b,i)=>
+    b.setAttribute("aria-pressed", i===0?"true":"false"));
+  render(); window.scrollTo(0,0); }
+document.addEventListener("keydown", e=>{ if(e.key==="Escape") close_(); });
 
-  // 비교용 — 쇼핑몰 추천도 같은 방식으로 합친다(순위 역수)
-  const ps={};
-  for(const s of closet){
-    const r=D.recs[s]; if(!r) continue;
-    r.p.forEach((t,i)=>{ if(!closet.includes(t)) ps[t]=(ps[t]||0)+1/(i+1); });
+/* ── 올린 사진 찾기 ────────────────────────────────────────────────────
+   서버가 없다. 상점 상품마다 썸네일을 SIG×SIG 로 줄인 색 배치를
+   data.json 에 지문으로 담아 두었고, 올린 사진도 같은 크기로 줄여
+   가장 가까운 하나를 고른다. 밝기와 대비를 지우려고 양쪽 모두
+   평균 0 · 표준편차 1 로 맞춘 뒤 거리를 잰다. */
+let SIGS=null;
+function norm(v){
+  let m=0; for(const x of v) m+=x; m/=v.length;
+  let s=0; for(const x of v) s+=(x-m)*(x-m); s=Math.sqrt(s/v.length)||1;
+  return v.map(x=>(x-m)/s);
+}
+function prepSigs(){
+  if(SIGS) return SIGS;
+  SIGS=[];
+  for(const id in D.sig){
+    const b=atob(D.sig[id]), v=new Array(b.length);
+    for(let i=0;i<b.length;i++) v[i]=b.charCodeAt(i);
+    SIGS.push([id, norm(v)]);
   }
-  const theirs=Object.keys(ps).sort((a,b)=>ps[b]-ps[a]).slice(0,D.k);
-
-  const mine=new Set(closet.map(id=>D.items[id].c).filter(Boolean));
-  const note=ids=>{
-    const cs=ids.map(t=>D.items[t].c).filter(Boolean);
-    const x=cs.filter(c=>!mine.has(c)).length;
-    const p=cs.length ? Math.round(x/cs.length*100) : 0;
-    return '<div class="why">분류를 넘는 추천 <span class="cross">'+x+" / "+cs.length+
-      " ("+p+"%)</span> · 담은 옷의 분류는 <b>"+esc([...mine].join(", "))+"</b></div>";
+  return SIGS;
+}
+function sigOf(img){
+  // 가운데를 정사각으로 자른다 — 구울 때 썸네일도 그렇게 잘랐다.
+  const w=img.naturalWidth, h=img.naturalHeight, s=Math.min(w,h);
+  const a=document.createElement("canvas"); a.width=a.height=D.T;
+  const ca=a.getContext("2d");
+  ca.imageSmoothingEnabled=true; ca.imageSmoothingQuality="high";
+  ca.drawImage(img,(w-s)/2,(h-s)/2,s,s,0,0,D.T,D.T);
+  const n=D.SIG, c=document.createElement("canvas"); c.width=c.height=n;
+  const cc=c.getContext("2d");
+  cc.imageSmoothingEnabled=true; cc.imageSmoothingQuality="high";
+  cc.drawImage(a,0,0,n,n);
+  const px=cc.getImageData(0,0,n,n).data, v=[];
+  for(let i=0;i<px.length;i+=4){ v.push(px[i],px[i+1],px[i+2]); }
+  return norm(v);
+}
+function match(v){
+  let best=null, bd=Infinity;
+  for(const [id,s] of prepSigs()){
+    let d=0;
+    for(let i=0;i<v.length;i++){ const t=v[i]-s[i]; d+=t*t; if(d>=bd) break; }
+    if(d<bd){ bd=d; best=id; }
+  }
+  return best;
+}
+function take(file){
+  if(!file || !/^image\//.test(file.type)) return;
+  const d=document.getElementById("drop");
+  d.classList.add("busy");
+  document.getElementById("dropT").textContent="사진 보는 중...";
+  const url=URL.createObjectURL(file), img=new Image();
+  img.onload=()=>{
+    const id=match(sigOf(img));
+    d.classList.remove("busy");
+    document.getElementById("dropT").textContent="다른 사진을 올려 보세요";
+    document.getElementById("dropS").textContent=
+      "방금 올린 사진은 “"+D.items[id].n+"” 로 보았습니다";
+    open_(id, url);
   };
-
-  R.innerHTML =
-    '<div class="rhead"><h2>이 조합과 함께 팔린 것</h2><div class="tag">'+
-      esc(closet.map(id=>cut(D.items[id].n,16)).join(" + "))+'</div></div>'+
-    '<div class="cols">'+
-      '<div class="ours"><h3>공동구매 네트워크 추천 <em>이 연구의 제안</em></h3>'+
-        rail(ours.map(t=>[t, (closet.length>1 && src[t])
-             ? cut(D.items[src[t][0]].n,12)+" 와(과) 함께" : ""]),
-             note(ours))+'</div>'+
-      '<div><h3>쇼핑몰이 띄우는 추천 <em>현행 · 비교용</em></h3>'+
-        rail(theirs.map(t=>[t,""]), note(theirs))+'</div>'+
-    '</div>';
+  img.onerror=()=>{ d.classList.remove("busy");
+    document.getElementById("dropT").textContent="사진을 읽지 못했습니다. 다시 올려 주세요"; };
+  img.src=url;
 }
+document.getElementById("f").onchange=e=>{ take(e.target.files[0]); e.target.value=""; };
+const dz=document.getElementById("drop");
+dz.ondragover=e=>{ e.preventDefault(); dz.classList.add("over"); };
+dz.ondragleave=()=>dz.classList.remove("over");
+dz.ondrop=e=>{ e.preventDefault(); dz.classList.remove("over");
+  take(e.dataTransfer.files[0]); };
+addEventListener("paste", e=>{
+  for(const it of (e.clipboardData||{}).items||[])
+    if(it.type.startsWith("image/")){ take(it.getAsFile()); break; }
+});
 
 fetch("data.json").then(r=>r.json()).then(d=>{
   D=d;
   const cs=document.getElementById("cats");
   const all=[["전체", d.shop.length]].concat(d.cats);
-  cs.innerHTML = all.map((c,i)=>'<button aria-pressed="'+(i===0)+'">'+esc(c[0])+
-    ' <span style="opacity:.55">'+c[1]+'</span></button>').join("");
+  cs.innerHTML = all.map((c,i)=>'<button aria-pressed="'+(i===0)+'">'+
+    esc(c[0])+' <span style="opacity:.55">'+c[1]+'</span></button>').join("");
   [...cs.children].forEach((b,i)=> b.onclick=()=>{
     cat=all[i][0];
     [...cs.children].forEach((x,j)=>x.setAttribute("aria-pressed", j===i?"true":"false"));
     render(); });
   document.getElementById("q").oninput = e=>{ q=e.target.value.trim().toLowerCase(); render(); };
-  closet=[d.shop[0]];   // 빈 화면으로 열지 않는다 — 한 벌 미리 담아 둔다
-  paint();
+  render();
+  // 상품 하나로 바로 가는 주소 — 발표에서 링크를 띄워 두려는 것이다
+  const h=location.hash.slice(1);
+  if(h && d.items[h]) open_(h);
 });
 </script>
 </html>
